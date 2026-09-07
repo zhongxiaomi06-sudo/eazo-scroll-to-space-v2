@@ -1,8 +1,8 @@
 assetId	assetType	sourceUrl	sourceVersion	licenseId	status	reviewer	reviewedAt
 SPACE-STORY-001	data	project-authored://scroll-to-space-story	2	MIT	approved-production	user	2026-08-27
 SPACE-SHADER-001	code	project-authored://space-webgl-shader	2	MIT	approved-production	user	2026-08-27
-SPACE-CITY-BJ-001	procedural-art	project-authored://beijing-silhouette	1	MIT	approved-production	user	2026-08-27
 SPACE-CITY-DC-001	procedural-art	project-authored://washington-silhouette	1	MIT	approved-production	user	2026-08-27
+SPACE-HERO-DC-003	generated-image	openai-imagegen://01a0685c-b150-7773-87d4-a23f0d8745b9/exec-997bb771-a83a-487a-8b7d-2e7108236fa5	1	PROJECT-GENERATED	approved-production	codex	2026-09-04
 SPACE-OG-001	generated-image	openai-imagegen://01a04349-d0bd-7453-bb08-33e28f383ed8	1	PROJECT-GENERATED	approved-production	user	2026-08-27
 SPACE-HERO-002	generated-image	openai-imagegen://01a04349-d0bd-7453-bb08-33e28f383ed8/exec-0a09701e-fb8f-4765-a945-0113de17ce6f	1	PROJECT-GENERATED	approved-production	codex	2026-08-27
 SPACE-PHOTO-NASA-001	photograph	https://svs.gsfc.nasa.gov/11901	2015-02-17	NASA-MEDIA-USAGE	approved-production	codex	2026-08-27

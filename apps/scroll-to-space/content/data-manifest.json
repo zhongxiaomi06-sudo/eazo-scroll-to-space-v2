@@ -2,18 +2,18 @@
   "manifestVersion": 1,
   "appId": "scroll-to-space",
   "buildVersion": "1.1.0-rc.2",
-  "contentVersion": "2026-08-27.visual.2",
+  "contentVersion": "2026-09-04.washington.1",
   "schemaVersions": {
     "fixture": 1,
     "rightsLedger": 1
   },
-  "createdAt": "2026-08-27T00:00:00.000Z",
+  "createdAt": "2026-09-04T00:00:00.000Z",
   "rollbackBuildVersion": "0.0.0-empty",
   "files": [
     {
       "path": "fixture.json",
-      "sha256": "a15f0673ca67d4eb74dac83d15520c4856515843c87081b9c712e3e763be6857",
-      "bytes": 709,
+      "sha256": "26b4ce06aaf1446bae974b7159a0e6e29aa3379dd811cb1c4d58d0001e5ba491",
+      "bytes": 698,
       "contentType": "application/json",
       "licenseId": "MIT",
       "sourceIds": [
@@ -22,8 +22,8 @@
     },
     {
       "path": "rights-ledger.tsv",
-      "sha256": "9ef9a4496a32d72d947effb2b3ef9a708e2a7a3305e60d6312204eb090b5daa4",
-      "bytes": 1577,
+      "sha256": "20cda7c9ea1f6058613c96fb7ff934875202add4c601771968aaa159911fbc71",
+      "bytes": 1652,
       "contentType": "text/tab-separated-values",
       "licenseId": "LEDGER",
       "sourceIds": [
@@ -51,6 +51,16 @@
       ]
     },
     {
+      "path": "washington-dc-ascent-v1.webp",
+      "sha256": "4ba127570d37290640c50fc164393b974f81b4c30ca8aacbd120838ba2c650fb",
+      "bytes": 243948,
+      "contentType": "image/webp",
+      "licenseId": "PROJECT-GENERATED",
+      "sourceIds": [
+        "scroll-to-space:washington-dc-ascent-v1.webp"
+      ]
+    },
+    {
       "path": "nasa-earth-limb.jpg",
       "sha256": "40b931b9da87ef4c8581deac368624b468754811ac015c7970becd5fe7595f74",
       "bytes": 358722,
@@ -62,8 +72,8 @@
     },
     {
       "path": "sw.js",
-      "sha256": "3a2aace2c0d1239d7bba9ceecdb1260bf6d8cd92e1f2fa8c86f48d4465a2f454",
-      "bytes": 1037,
+      "sha256": "45ef6b98729606b2f5bb962b242df197e7e4aa0d5b259ce6e1aa21f842268083",
+      "bytes": 1047,
       "contentType": "text/javascript",
       "licenseId": "MIT",
       "sourceIds": [
@@ -79,8 +89,8 @@
       "sourceUrl": "project-authored://scroll-to-space",
       "licenseId": "MIT",
       "transformVersion": "identity-1",
-      "outputSha256": "a15f0673ca67d4eb74dac83d15520c4856515843c87081b9c712e3e763be6857"
+      "outputSha256": "26b4ce06aaf1446bae974b7159a0e6e29aa3379dd811cb1c4d58d0001e5ba491"
     }
   ],
-  "totalBytes": 2415285
+  "totalBytes": 2659307
 }

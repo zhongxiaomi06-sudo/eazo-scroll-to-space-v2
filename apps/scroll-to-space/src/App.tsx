@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { device, share } from '@eazo/sdk';
 import { selectHostAdapter } from '@eazo/platform';
-import { mergeInput } from './journey';
-import { SpaceRenderer } from './SpaceRenderer';
-import { cardsForJourney, cities, formatHeight, knowledgeCards, progressToHeight, stageIndexForProgress, stages, type CityId, type KnowledgeCard } from './story';
+import { clampProgress, mergeInput } from './journey';
+import { PhotoLayers } from './PhotoLayers';
+import { SceneObjects } from './SceneObjects';
+import { LocaleProvider, useLocale } from './i18n';
+import { cardsForJourney, cities, formatHeight, knowledgeCards, progressToHeight, stageIndexForProgress, stages, atmosphereAt, formatTelemetry, scrollWaypoints, waypoints, type CityId, type KnowledgeCard, type Waypoint } from './story';
 
 type RouteMode = 'cinematic' | 'static';
 type SensoryState = 'ready' | 'playing' | 'muted' | 'blocked';
@@ -16,19 +17,33 @@ const readState = (): StoredState => {
 };
 
 function CityMark({ cityId }: { cityId: CityId }) {
-  return <div className={`city-mark city-mark--${cityId}`} aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>;
+  const { t } = useLocale();
+  return (
+    <span className="city-mark-wrap">
+      <img className="city-photo" src={`./cities/${cityId}.png`} alt="" aria-hidden="true" loading="lazy" />
+      {(t.cities[cityId].marks ?? []).map((mark) => (
+        <i key={mark.name} className="landmark" style={{ left: `${mark.x}%`, top: `${mark.y}%` }}><em>{mark.name}</em></i>
+      ))}
+    </span>
+  );
 }
 
 function SourceLink({ card }: { card: KnowledgeCard }) {
+  const { t } = useLocale();
   return card.sourceUrl.startsWith('https://')
-    ? <a href={card.sourceUrl} target="_blank" rel="noreferrer">Source ↗</a>
-    : <span>Project source</span>;
+    ? <a href={card.sourceUrl} target="_blank" rel="noreferrer">{t.ui.viewSource}</a>
+    : <span>{t.ui.projectSource}</span>;
 }
 
 export function App() {
+  return <LocaleProvider><Experience /></LocaleProvider>;
+}
+
+function Experience() {
+  const { t } = useLocale();
   const initial = useMemo(readState, []);
   const prefersReducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  const [cityId, setCityId] = useState<CityId>(initial.cityId ?? 'beijing');
+  const [cityId, setCityId] = useState<CityId>(initial.cityId === 'washington-dc' ? initial.cityId : 'washington-dc');
   const [started, setStarted] = useState(false);
   const [progress, setProgress] = useState(initial.progress ?? 0);
   const [routeMode, setRouteMode] = useState<RouteMode>(prefersReducedMotion ? 'static' : 'cinematic');
@@ -38,11 +53,14 @@ export function App() {
   const [journeyCards, setJourneyCards] = useState<KnowledgeCard[]>([]);
   const [activeCard, setActiveCard] = useState(0);
   const [scaleOpen, setScaleOpen] = useState(false);
+  const [wpQueue, setWpQueue] = useState<Waypoint[]>([]);
+  const [wpSeen, setWpSeen] = useState<string[]>([]);
+  const [wpOpen, setWpOpen] = useState<Waypoint | null>(null);
+  const [wpListOpen, setWpListOpen] = useState(false);
   const [complete, setComplete] = useState(false);
   const [shareState, setShareState] = useState('');
   const [online, setOnline] = useState(navigator.onLine);
   const [quality, setQuality] = useState<'full3d' | 'degraded3d' | 'static'>(prefersReducedMotion ? 'static' : 'full3d');
-  const [hostState, setHostState] = useState<'Eazo Mobile' | 'Web preview'>(device.platform === 'mobile' ? 'Eazo Mobile' : 'Web preview');
   const audioRef = useRef<AudioContext | null>(null);
   const lastStageRef = useRef(stageIndexForProgress(progress));
   const host = useMemo(selectHostAdapter, []);
@@ -50,17 +68,28 @@ export function App() {
   const stageIndex = stageIndexForProgress(progress);
   const stage = stages[stageIndex]!;
   const heightM = progressToHeight(progress);
-  const city = cities[cityId];
+  const atm = atmosphereAt(heightM);
+  const tel = formatTelemetry(atm.tempC, atm.pressureHpa, atm.densityPct);
+  const unlockedWps = scrollWaypoints.filter((wp) => heightM >= wp.heightM);
+  const queuedWp = wpQueue[0] ?? null;
   const currentStageCards = journeyCards.filter((card) => card.stage === stage.id);
   const currentCard = currentStageCards[activeCard % Math.max(1, currentStageCards.length)];
+  const cityName = t.cities[cityId].name;
+  const stageCopy = t.stages[stage.id];
+  const currentCardCopy = currentCard ? t.cards[currentCard.id] : null;
 
   useEffect(() => {
-    setHostState(device.platform === 'mobile' ? 'Eazo Mobile' : 'Web preview');
     const onOnline = () => setOnline(true);
     const onOffline = () => setOnline(false);
     addEventListener('online', onOnline); addEventListener('offline', onOffline);
     return () => { removeEventListener('online', onOnline); removeEventListener('offline', onOffline); };
   }, []);
+
+  useEffect(() => {
+    if (!started) return;
+    const fresh = scrollWaypoints.filter((wp) => heightM >= wp.heightM && !wpQueue.some((q) => q.id === wp.id) && !wpSeen.includes(wp.id));
+    if (fresh.length) setWpQueue((q) => [...q, ...fresh]);
+  }, [heightM, started, wpQueue, wpSeen]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...initial, cityId, sound, vibration, progress }));
@@ -83,15 +112,41 @@ export function App() {
     }
   }, [cityId, complete, host, initial, journeyCards, progress, sound, started, vibration]);
 
+  // Gesture pass: no tap-to-climb buttons — the ascent is driven purely by
+  // touch drag (the finger maps 1:1 to progress, no inertia drift) and by the
+  // mouse wheel. Arrow keys and the chapter rail stay as non-gesture inputs.
+  const GESTURE_PX = 0.0003;    // progress per pixel dragged upward
+  const WHEEL_SCALE = 0.0001;   // progress per wheel unit
+  const WHEEL_CAP = 0.035;      // max progress a single wheel event may add
   useEffect(() => {
     if (!started || routeMode !== 'cinematic') return;
-    let wheelTotal = 0; let timer = 0;
+    let lastY = 0; let tracking = false;
     const onWheel = (event: WheelEvent) => {
-      event.preventDefault(); wheelTotal += event.deltaY; window.clearTimeout(timer);
-      timer = window.setTimeout(() => { setProgress((value) => mergeInput(value, wheelTotal)); wheelTotal = 0; }, 80);
+      event.preventDefault();
+      const delta = Math.max(-WHEEL_CAP, Math.min(WHEEL_CAP, event.deltaY * WHEEL_SCALE));
+      setProgress((value) => clampProgress(value + delta));
     };
+    const onTouchStart = (event: TouchEvent) => { lastY = event.touches[0]!.clientY; tracking = true; };
+    const onTouchMove = (event: TouchEvent) => {
+      if (!tracking) return;
+      const y = event.touches[0]!.clientY;
+      event.preventDefault();
+      const dy = lastY - y; lastY = y;
+      if (dy) setProgress((value) => clampProgress(value + dy * GESTURE_PX));
+    };
+    const onTouchEnd = () => { tracking = false; };
     addEventListener('wheel', onWheel, { passive: false });
-    return () => { removeEventListener('wheel', onWheel); window.clearTimeout(timer); };
+    addEventListener('touchstart', onTouchStart, { passive: true });
+    addEventListener('touchmove', onTouchMove, { passive: false });
+    addEventListener('touchend', onTouchEnd, { passive: true });
+    addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      removeEventListener('wheel', onWheel);
+      removeEventListener('touchstart', onTouchStart);
+      removeEventListener('touchmove', onTouchMove);
+      removeEventListener('touchend', onTouchEnd);
+      removeEventListener('touchcancel', onTouchEnd);
+    };
   }, [routeMode, started]);
 
   const beginAudio = async () => {
@@ -106,12 +161,32 @@ export function App() {
 
   const startJourney = async () => {
     setJourneyCards(cardsForJourney(cityId, initial.seen ?? [])); setStarted(true); setComplete(false); setProgress(0.004);
+    setWpQueue([]); setWpSeen([]); setWpOpen(null); setWpListOpen(false);
     await beginAudio();
     void host.track({ name: 'city_selected', eventVersion: 1, anonymousSessionId: 'local-session', properties: { cityId } });
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.journey')?.focus());
   };
 
-  const setStage = useCallback((index: number) => setProgress(index === 4 ? 1 : index / 5 + .02), []);
+  const consumeWp = (wp: Waypoint) => {
+    setWpSeen((seen) => (seen.includes(wp.id) ? seen : [...seen, wp.id]));
+    setWpQueue((q) => q.filter((item) => item.id !== wp.id));
+  };
+
+  // Immersive pass: an unhandled waypoint banner fades away on its own instead
+  // of squatting on the picture; tapping it still opens the detail.
+  const [wpLeaving, setWpLeaving] = useState(false);
+  useEffect(() => {
+    if (!queuedWp) return;
+    setWpLeaving(false);
+    const leave = window.setTimeout(() => setWpLeaving(true), 11000);
+    const drop = window.setTimeout(() => {
+      setWpSeen((seen) => (seen.includes(queuedWp.id) ? seen : [...seen, queuedWp.id]));
+      setWpQueue((q) => q.filter((item) => item.id !== queuedWp.id));
+    }, 12500);
+    return () => { window.clearTimeout(leave); window.clearTimeout(drop); };
+  }, [queuedWp]);
+
+  const setStage = useCallback((index: number) => setProgress(index === 4 ? .98 : index / 5 + .02), []);
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (['ArrowUp', 'ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); setProgress((value) => mergeInput(value, 1200)); }
     if (['ArrowDown', 'ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); setProgress((value) => mergeInput(value, -1200)); }
@@ -126,50 +201,75 @@ export function App() {
   };
 
   const shareResult = async () => {
-    setShareState('Opening Eazo…');
+    setShareState(t.ui.shareOpening);
     try {
-      const result = await share.compose({ text: `I rolled from ${city.name} to orbital height—408 km through five layers of sky.`, sourceAppId: 'scroll-to-space', targetPath: `/?city=${cityId}` });
-      if (result.accepted) setShareState('Ready in Eazo compose.');
-      else { await navigator.clipboard?.writeText(`Scroll to Space · ${city.name} → 408 km`); setShareState('Journey summary copied. Open Eazo to publish.'); }
-    } catch { setShareState('Share stayed local. Your journey is safe.'); }
+      const { share } = await import('@eazo/sdk');
+      const result = await share.compose({ text: t.ui.shareText(cityName), sourceAppId: 'scroll-to-space', targetPath: `/?city=${cityId}` });
+      if (result.accepted) setShareState(t.ui.shareReady);
+      else { await navigator.clipboard?.writeText(`Scroll to Space · ${cityName} → 408 km`); setShareState(t.ui.shareCopied); }
+    } catch { setShareState(t.ui.shareLocal); }
   };
 
   const restart = (nextCity = cityId) => {
     setCityId(nextCity); setJourneyCards(cardsForJourney(nextCity, readState().seen ?? [])); setProgress(.004);
     setComplete(false); setActiveCard(0); setShareState('');
+    setWpQueue([]); setWpOpen(null); setWpListOpen(false);
   };
 
   if (!started) return <div className="launch-shell">
-    <a className="skip-link" href="#launch-main">Skip to launch controls</a>
-    <div className="launch-visual" aria-hidden="true"><img src="./ascent-portrait-v2.jpg" alt=""/><span className="visual-coordinate visual-coordinate--top">408 KM · LOW EARTH ORBIT</span><span className="visual-coordinate visual-coordinate--bottom">0 M · GROUND ZERO</span></div>
-    <header className="launch-nav"><a className="wordmark" href="/" aria-label="Scroll to Space home"><span>01</span> ALTITUDE / EARTH</a><div className="host-badge"><i/> {hostState}</div></header>
+    <a className="skip-link" href="#launch-main">{t.ui.skipToLaunch}</a>
+    <div className="launch-visual" aria-hidden="true"><img src="./layers/s5.png" alt=""/><span className="visual-coordinate visual-coordinate--top">{t.ui.orbitCoordinate}</span><span className="visual-coordinate visual-coordinate--bottom">{t.ui.groundCoordinate}</span></div>
     <main id="launch-main" className="launch-main" tabIndex={-1}>
-      <section className="launch-copy"><p className="chapter">A two-minute scale story · 0—408 km</p><h1>Roll until<br/><em>Earth curves.</em></h1><p className="launch-lede">Leave a familiar street. Cross weather, ozone, meteors, and the useful fiction we call the edge of space.</p><div className="launch-meta"><span>5 atmospheric chapters</span><span>20 sourced discoveries</span><span>No location access</span></div></section>
+      <section className="launch-copy"><p className="launch-line">{t.ui.launchLine}</p></section>
       <section className="city-picker" aria-labelledby="city-title">
-        <div className="picker-head"><span id="city-title">Choose ground zero</span><span>{cityId === 'beijing' ? '01' : '02'} / 02</span></div>
-        <div className="city-grid">{(Object.keys(cities) as CityId[]).map((id) => { const item = cities[id]; const selected = cityId === id; return <button className="city-card" data-selected={selected} key={id} onClick={() => setCityId(id)} aria-pressed={selected}><CityMark cityId={id}/><span className="city-index">{id === 'beijing' ? 'A' : 'B'}</span><strong>{item.name}</strong><small>{item.kicker}</small><span className="selection-mark">{selected ? 'Selected' : 'Choose'} ↗</span></button>; })}</div>
-        {prefersReducedMotion && <p className="route-note" role="status">Reduced motion is on. Your journey will use still chapters.</p>}
-        <button className="launch-button" onClick={() => void startJourney()}><span>Begin ascent</span><b aria-hidden="true">↑</b></button>
-        <p className="microcopy">Sound and haptics start only after this tap. Both can be switched off at any time.</p>
+        <div className="picker-head"><span id="city-title">{t.ui.pickerTitle}</span></div>
+        <div className="city-grid">{(Object.keys(cities) as CityId[]).map((id) => { const selected = cityId === id; return <button className="city-card" data-selected={selected} key={id} onClick={() => setCityId(id)} aria-pressed={selected}><CityMark cityId={id}/><strong>{t.cities[id].name}</strong><span className="selection-mark">{selected ? t.ui.selected : t.ui.select}</span></button>; })}</div>
+        {prefersReducedMotion && <p className="route-note" role="status">{t.ui.reducedMotionNote}</p>}
+        <button className="launch-button" onClick={() => void startJourney()}><span>{t.ui.beginAscent}</span></button>
+        <p className="microcopy">{t.ui.microcopy}</p>
       </section>
-    </main><div className="launch-scroll-cue" aria-hidden="true"><i/>SELECT A CITY TO LEAVE THE GROUND</div>
+    </main><div className="launch-scroll-cue" aria-hidden="true"><i/>{t.ui.scrollCue}</div>
   </div>;
 
   return <div className={`journey quality-${quality}`} data-stage={stage.id} data-progress={progress} data-audio-state={audioState} tabIndex={0} onKeyDown={onKeyDown}>
-    <a className="skip-link" href="#nonvisual-route">Skip the visual journey</a><SpaceRenderer progress={progress} cityId={cityId} quality={quality}/><img className="orbit-photo" src="./nasa-earth-limb.jpg" alt="" aria-hidden="true"/><div className="grain" aria-hidden="true"/>
-    <header className="journey-nav"><button className="wordmark button-reset" onClick={() => setStarted(false)}><span>01</span> ALTITUDE / EARTH</button><div className="nav-tools"><span className="network-state" data-online={online}>{online ? 'Cached route ready' : 'Offline · route ready'}</span><button className="tool-button" onClick={() => void toggleSound()} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button><button className="tool-button" onClick={() => setVibration((value) => !value)} aria-pressed={vibration}>{vibration ? 'Haptics on' : 'Haptics off'}</button></div></header>
+    <a className="skip-link" href="#nonvisual-route">{t.ui.skipJourney}</a><PhotoLayers progress={progress} quality={quality}/><SceneObjects heightM={heightM}/><div className="grain" aria-hidden="true"/>
+    <header className="journey-nav"><button className="wordmark button-reset" onClick={() => setStarted(false)}>Scroll to Space</button><div className="nav-tools"><span className="network-state" data-online={online}>{online ? t.ui.cached : t.ui.offline}</span><button className="tool-button" onClick={() => void toggleSound()} aria-pressed={sound}>{sound ? t.ui.soundOn : t.ui.soundOff}</button><button className="tool-button" onClick={() => setVibration((value) => !value)} aria-pressed={vibration}>{vibration ? t.ui.vibrateOn : t.ui.vibrateOff}</button></div></header>
     <main className="journey-overlay">
-      <section className="altimeter" aria-live="polite" aria-atomic="true"><p><span>{stage.id} / 05</span>{city.name} · {stage.atmosphere}</p><strong>{formatHeight(heightM)}</strong><span>TRUE ALTITUDE · LOGARITHMIC VISUAL SCALE</span></section>
-      <section className="chapter-card"><div className="chapter-grip" aria-hidden="true"/><div className="chapter-label"><span>{stage.id}</span><span>{stage.range}</span></div><h1>{stage.prompt}</h1><p>{stageIndex < 2 ? city.scene : currentCard?.body ?? 'Keep moving through the atmosphere.'}</p>{currentCard && <div className="fact-source"><span>{currentCard.title}</span><SourceLink card={currentCard}/></div>}{currentStageCards.length > 1 && <button className="next-discovery" onClick={() => setActiveCard((value) => value + 1)}>Next discovery <span>{(activeCard % currentStageCards.length) + 1}/{currentStageCards.length}</span></button>}</section>
-      <div className="journey-controls"><button onClick={() => setProgress((value) => mergeInput(value, -1200))} disabled={progress <= 0} aria-label="Descend one step"><span>Descend</span>↓</button><button className="ascend" onClick={() => setProgress((value) => mergeInput(value, 1200))} disabled={complete} aria-label="Ascend one step"><span>Ascend</span>↑</button><small>{routeMode === 'cinematic' ? 'Swipe / scroll' : 'Tap chapters'}</small></div>
-      <nav className="stage-rail" aria-label="Journey chapters">{stages.map((item, index) => <button key={item.id} aria-label={`Go to ${item.id}: ${item.name}`} aria-current={index === stageIndex ? 'step' : undefined} onClick={() => setStage(index)}><span>{item.id}</span><i/><small>{item.name}</small></button>)}</nav>
-      <button className="scale-button" aria-label="Scale notes" onClick={() => setScaleOpen(true)}>Scale ↗</button><div className="progress-track" aria-label={`${Math.round(progress * 100)} percent complete`}><i style={{ height: `${progress * 100}%` }}/></div>
+      <section className="altimeter" aria-live="polite" aria-atomic="true"><p><span>{stage.id} / 05</span>{cityName} · {stageCopy.atmosphere}</p><strong>{formatHeight(heightM)}</strong><span>{t.ui.altitudeNote}</span></section>
+      <aside className="telemetry" aria-label={t.ui.telemetryLabel}><p className="telemetry-title">{t.ui.telemetryLabel}</p><dl><div><dt>{t.ui.telTemp}</dt><dd>{tel.temp}</dd></div><div><dt>{t.ui.telPress}</dt><dd>{tel.pressure}<small>hPa</small></dd></div><div><dt>{t.ui.telDensity}</dt><dd>{tel.density}%</dd></div><div><dt>{t.ui.telO2}</dt><dd>{tel.density}%</dd></div></dl></aside>
+      <section className="chapter-card">{queuedWp && !wpOpen && !wpListOpen && (() => { const qc = t.waypoints[queuedWp.id]!; return (
+        <div className="wp-banner" role="status" data-kind={queuedWp.kind} data-leaving={wpLeaving}>
+          <span className="wp-banner-tag"><i/><span>{t.ui.wpNew} · {formatHeight(queuedWp.heightM)}</span></span>
+          <button className="wp-banner-main" onClick={() => { setWpOpen(queuedWp); consumeWp(queuedWp); }}><strong>{qc.title}</strong><small>{qc.line}</small></button>
+          <div className="wp-banner-actions"><button onClick={() => { setWpOpen(queuedWp); consumeWp(queuedWp); }}>{t.ui.wpView}</button><button onClick={() => consumeWp(queuedWp)}>{t.ui.wpLater}</button></div>
+        </div>); })()}<div className="chapter-grip" aria-hidden="true"/><div className="chapter-label"><span>{stage.id}</span><span>{stageCopy.range}</span></div><h1>{stageCopy.prompt}</h1><p>{stageIndex < 2 ? t.cities[cityId].scene : currentCardCopy?.body ?? t.ui.continueClimbing}</p>{currentCard && currentCardCopy && <div className="fact-source"><span>{currentCardCopy.title}</span><SourceLink card={currentCard}/></div>}{currentStageCards.length > 1 && <button className="next-discovery" onClick={() => setActiveCard((value) => value + 1)}>{t.ui.nextDiscovery} <span>{(activeCard % currentStageCards.length) + 1}/{currentStageCards.length}</span></button>}<button className="discoveries-row" onClick={() => setWpListOpen(true)}><span>{t.ui.wpList}</span><span className="discoveries-count">{t.ui.wpProgress(unlockedWps.length, scrollWaypoints.length)}</span></button></section>
+      <div className="journey-controls" aria-hidden="true"><span className="drag-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span><small>{routeMode === 'cinematic' ? t.ui.dragHint : t.ui.tapHint}</small></div>
+      <nav className="stage-rail" aria-label="Journey chapters">{stages.map((item, index) => <button key={item.id} aria-label={`Go to ${item.id}: ${t.stages[item.id].name}`} aria-current={index === stageIndex ? 'step' : undefined} onClick={() => setStage(index)}><span>{item.id}</span><i/><small>{t.stages[item.id].name}</small></button>)}</nav>
+      <button className="scale-button" aria-label={t.ui.scaleNotes} onClick={() => setScaleOpen(true)}>{t.ui.scaleNotes}</button><div className="progress-track" aria-label={`${Math.round(progress * 100)} percent complete`}><i style={{ height: `${progress * 100}%` }}/></div>
     </main>
-    <p className="image-credit">Orbital image: NASA Scientific Visualization Studio</p>
-    <section id="nonvisual-route" className="sr-route" aria-label="Non-visual journey"><h2>Journey chapters</h2><ol>{stages.map((item, index) => <li key={item.id}><button onClick={() => setStage(index)}>{item.id}: {item.name}, {item.range}. {item.prompt}</button></li>)}</ol></section>
-    {audioState === 'blocked' && <div className="toast" role="status">Browser did not allow sound. The journey continues silently.</div>}
-    {scaleOpen && <div className="modal-backdrop" role="presentation" onMouseDown={() => setScaleOpen(false)}><section className="scale-modal" role="dialog" aria-modal="true" aria-labelledby="scale-title" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setScaleOpen(false)} aria-label="Close scale notes">×</button><p className="chapter">How this view works</p><h2 id="scale-title">Real height.<br/>Compressed distance.</h2><dl><div><dt>heightM</dt><dd>{heightM}</dd></div><div><dt>Display</dt><dd>{formatHeight(heightM)}</dd></div><div><dt>Mapping</dt><dd>logarithmic</dd></div><div><dt>Layer</dt><dd>{stage.atmosphere}</dd></div></dl><p>Objects are illustrative, not rendered to one shared physical scale. The altitude number is the narrative measurement.</p><a href={currentCard?.sourceUrl.startsWith('https') ? currentCard.sourceUrl : knowledgeCards[16]!.sourceUrl} target="_blank" rel="noreferrer">{currentCard?.sourceTitle ?? knowledgeCards[16]!.sourceTitle} · {currentCard?.sourceDate ?? knowledgeCards[16]!.sourceDate} ↗</a></section></div>}
-    {complete && <div className="completion-backdrop"><section className="completion" role="dialog" aria-modal="true" aria-labelledby="completion-title"><p className="chapter">Journey complete · {city.name}</p><h2 id="completion-title">408 km.<br/><em>One thin home.</em></h2><p>You crossed five atmospheric chapters and uncovered {journeyCards.length} of 20 sourced discoveries.</p><div className="completion-stats"><div><strong>5/5</strong><span>chapters</span></div><div><strong>{journeyCards.length}</strong><span>discoveries</span></div><div><strong>0</strong><span>location requests</span></div></div><div className="completion-actions"><button className="primary-action" onClick={() => void shareResult()}>Share through Eazo ↗</button><button onClick={() => restart()}>Roll again</button><button onClick={() => restart(cityId === 'beijing' ? 'washington-dc' : 'beijing')}>Switch city</button></div>{shareState && <p className="share-state" role="status">{shareState}</p>}</section></div>}
-    <div className="route-switch"><button onClick={() => { const next = routeMode === 'cinematic' ? 'static' : 'cinematic'; setRouteMode(next); setQuality(next === 'static' ? 'static' : 'degraded3d'); }}>{routeMode === 'cinematic' ? 'Use still chapters' : 'Use cinematic route'}</button></div>
+    <p className="image-credit">{t.ui.imageCredit}</p>
+    <section id="nonvisual-route" className="sr-route" aria-label={t.ui.srTitle}><h2>{t.ui.srTitle}</h2><ol>{stages.map((item, index) => <li key={item.id}><button onClick={() => setStage(index)}>{item.id}: {t.stages[item.id].name}, {t.stages[item.id].range}. {t.stages[item.id].prompt}</button></li>)}</ol></section>
+    {wpOpen && (() => { const oc = t.waypoints[wpOpen.id]!; return (
+      <div className="modal-backdrop" role="presentation" onMouseDown={() => setWpOpen(null)}><section className="wp-modal" role="dialog" aria-modal="true" aria-labelledby={`wp-title-${wpOpen.id}`} onMouseDown={(event) => event.stopPropagation()}>
+        <button className="modal-close" onClick={() => setWpOpen(null)} aria-label={t.ui.wpClose}>×</button>
+        <p className="chapter">{t.ui.wpHeight(formatHeight(wpOpen.heightM))}</p>
+        <h2 id={`wp-title-${wpOpen.id}`}>{oc.title}</h2>
+        <p className="wp-line">{oc.line}</p>
+        <p className="wp-detail">{oc.detail}</p>
+        <div className="fact-source"><span>{oc.sourceTitle}</span><a href={wpOpen.sourceUrl} target="_blank" rel="noreferrer">{t.ui.viewSource}</a></div>
+        <div className="wp-modal-actions"><button onClick={() => setWpOpen(null)}>{t.ui.wpClose}</button><button onClick={() => { setWpOpen(null); setWpListOpen(true); }}>{t.ui.wpAll}</button></div>
+      </section></div>); })()}
+    {wpListOpen && (
+      <div className="modal-backdrop" role="presentation" onMouseDown={() => setWpListOpen(false)}><section className="wp-modal wp-list" role="dialog" aria-modal="true" aria-labelledby="wp-list-title" onMouseDown={(event) => event.stopPropagation()}>
+        <button className="modal-close" onClick={() => setWpListOpen(false)} aria-label={t.ui.wpClose}>×</button>
+        <p className="chapter">{t.ui.wpList} · {t.ui.wpProgress(unlockedWps.length, scrollWaypoints.length)}</p>
+        <h2 id="wp-list-title">{t.ui.wpList}</h2>
+        {unlockedWps.length === 0 ? <p className="wp-empty">{t.ui.wpEmpty}</p> : <ol className="wp-list-items">{[...unlockedWps].sort((a, b) => a.heightM - b.heightM).map((wp) => { const c = t.waypoints[wp.id]!; return <li key={wp.id}><button onClick={() => setWpOpen(wp)} data-kind={wp.kind}><span className="wp-kind">{formatHeight(wp.heightM)}</span><strong>{c.title}</strong><small>{c.line}</small></button></li>; })}</ol>}
+        <div className="wp-further"><p className="wp-further-title">{t.ui.wpFurther}</p><button onClick={() => { const geo = waypoints.find((w) => w.epilogue); if (geo) setWpOpen(geo); }} data-kind="space"><span className="wp-kind">{formatHeight(35_786_000)}</span><strong>{t.waypoints['WP-GEO']!.title}</strong><small>{t.waypoints['WP-GEO']!.line}</small></button></div>
+      </section></div>)}
+    {audioState === 'blocked' && <div className="toast" role="status">{t.ui.toastBlocked}</div>}
+    {scaleOpen && <div className="modal-backdrop" role="presentation" onMouseDown={() => setScaleOpen(false)}><section className="scale-modal" role="dialog" aria-modal="true" aria-labelledby="scale-title" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => setScaleOpen(false)} aria-label={t.ui.scaleNotes}>×</button><p className="chapter">{t.ui.scaleEyebrow}</p><h2 id="scale-title">{t.ui.scaleTitle1}<br/>{t.ui.scaleTitle2}</h2><dl><div><dt>{t.ui.scaleHeight}</dt><dd>{heightM}</dd></div><div><dt>{t.ui.scaleDisplay}</dt><dd>{formatHeight(heightM)}</dd></div><div><dt>{t.ui.scaleMapping}</dt><dd>{t.ui.scaleLog}</dd></div><div><dt>{t.ui.scaleLayer}</dt><dd>{stageCopy.atmosphere}</dd></div></dl><p>{t.ui.scaleNote}</p><a href={(currentCard?.sourceUrl.startsWith('https') ?? false) ? currentCard!.sourceUrl : knowledgeCards[16]!.sourceUrl} target="_blank" rel="noreferrer">{currentCardCopy?.sourceTitle ?? t.cards['CARD-17']!.sourceTitle} · {currentCard?.sourceDate ?? knowledgeCards[16]!.sourceDate}</a></section></div>}
+    {complete && <div className="completion-backdrop"><section className="completion" role="dialog" aria-modal="true" aria-labelledby="completion-title"><p className="chapter">{t.ui.completeEyebrow(cityName)}</p><h2 id="completion-title">{t.ui.completeTitle1}<br/><em>{t.ui.completeTitle2}</em></h2><p>{t.ui.completeNote(journeyCards.length)}</p><div className="completion-stats"><div><strong>5/5</strong><span>{t.ui.statChapters}</span></div><div><strong>{journeyCards.length}</strong><span>{t.ui.statDiscoveries}</span></div><div><strong>{unlockedWps.length}/{scrollWaypoints.length}</strong><span>{t.ui.completeStatWaypoints}</span></div><div><strong>0</strong><span>{t.ui.statLocation}</span></div></div><p className="completion-geo">{t.ui.wpFurther}：{t.waypoints['WP-GEO']!.line}</p>      <div className="completion-actions"><button className="primary-action" onClick={() => void shareResult()}>{t.ui.shareEazo}</button><button onClick={() => restart()}>{t.ui.rollAgain}</button></div>{shareState && <p className="share-state" role="status">{shareState}</p>}</section></div>}
+    <div className="route-switch"><button onClick={() => { const next = routeMode === 'cinematic' ? 'static' : 'cinematic'; setRouteMode(next); setQuality(next === 'static' ? 'static' : 'degraded3d'); }}>{routeMode === 'cinematic' ? t.ui.useStatic : t.ui.useCinematic}</button></div>
   </div>;
 }

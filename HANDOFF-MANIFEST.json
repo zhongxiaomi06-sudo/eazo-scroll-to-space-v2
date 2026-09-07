@@ -1,0 +1,511 @@
+{
+  "version": 1,
+  "state": "BUILDING",
+  "app": "scroll-to-space",
+  "package": "@eazo/scroll-to-space",
+  "port": 5102,
+  "skill": "narrate-space-scale",
+  "generatedAt": "2026-09-04T00:00:00.000Z",
+  "files": [
+    {
+      "path": "apps/scroll-to-space/ARCHITECTURE.md",
+      "bytes": 837,
+      "sha256": "184aa684c6fe1d13221db435b21fe9145654e8d071f9d17179274208cfcdb43a"
+    },
+    {
+      "path": "apps/scroll-to-space/content/ascent-portrait-v2.jpg",
+      "bytes": 211019,
+      "sha256": "c0edcada07a5d1dd1d7c5e2194e3cf1cca2016660d5e4b04bb35cd4a5d00be56"
+    },
+    {
+      "path": "apps/scroll-to-space/content/cities/beijing.png",
+      "bytes": 2056724,
+      "sha256": "1af3b2ec88b4b55a8b2dca836b9ca36b37d0bc51470f62db8fea2d95e8519150"
+    },
+    {
+      "path": "apps/scroll-to-space/content/cities/washington-dc.png",
+      "bytes": 1828801,
+      "sha256": "d039ff702085ba349e2af8b273e9ef687edae4a89dde886606bdaa1feca74653"
+    },
+    {
+      "path": "apps/scroll-to-space/content/data-manifest.json",
+      "bytes": 2755,
+      "sha256": "0f723320a3d89eb1cb7da4f62dc00c96a7a7a922f8e5b1b8a0b9e19b3280002b"
+    },
+    {
+      "path": "apps/scroll-to-space/content/fixture.json",
+      "bytes": 698,
+      "sha256": "26b4ce06aaf1446bae974b7159a0e6e29aa3379dd811cb1c4d58d0001e5ba491"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f01.png",
+      "bytes": 2027942,
+      "sha256": "dba3944e97689835cb2213c3b15055aef0715da2945036a0bd71090c24345eb0"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f02.png",
+      "bytes": 1900156,
+      "sha256": "427086096d68ce49e2ab7f5884163d68f6ec85b0a6acff00be7620a524e21e0c"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f03.png",
+      "bytes": 1733598,
+      "sha256": "1899f225b866a0bb5ca3b1942d0a808df95fb2ac1b9f02b4757b1805af28bcaf"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f04.png",
+      "bytes": 1501942,
+      "sha256": "df50865784a0e447217c70914b8e87db17441d1b7ab92796c004f45a9d06cea0"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f05.png",
+      "bytes": 1278576,
+      "sha256": "946185a63c3c20e2883d02e4e23791539d9ac21178fa02a3b1d8f283f82243ae"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f06.png",
+      "bytes": 1493110,
+      "sha256": "4c9a0596f567e49c7ca69a309d97047078ed6a60679d9e459f5b17f523f3c976"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f07.png",
+      "bytes": 1406992,
+      "sha256": "472a8419fd6bf6cf685cea6bdfb037ac84fb43ef0f2b7bfbb6dcda8cb2238cb0"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f08.png",
+      "bytes": 1580093,
+      "sha256": "5e79e26d11c2099f51d88749071e129bb09e1db4dd0f85c4844b6507ae73a0c3"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f09.png",
+      "bytes": 1541258,
+      "sha256": "6062a128c52980e99ef5527644a9819860fdde2b0f1a5d1eacebb4dd203e3805"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f10.png",
+      "bytes": 1793392,
+      "sha256": "0353c325fb070f80c296ff404dce895c6e60387ee6c4a35b95989837c1586ec9"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/f11.png",
+      "bytes": 1626309,
+      "sha256": "e7bcb562e5e5c5de9e4f854309e5fe52b43048b0645f49581e3ef0f1af1dc753"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/s1.png",
+      "bytes": 2182128,
+      "sha256": "13dd65cfbbc070f0e1df4f7aa0add438462794b5c6b7c509e751064824f99c2f"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/s2.png",
+      "bytes": 1514715,
+      "sha256": "4032b36f5946c27990cdfbc59a42402b496c23c0b1ad716368bdc27c6c63e6b6"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/s3.png",
+      "bytes": 1772837,
+      "sha256": "9288de6f40fea8a87b27c74f4afe0665eb8e2d7241aa926a3259b72679715373"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/s4.png",
+      "bytes": 1562532,
+      "sha256": "15de8c0f4bc9473a26dc68a6aa5190d9f3339fa5a7f470bd33daec415cec9b30"
+    },
+    {
+      "path": "apps/scroll-to-space/content/layers/s5.png",
+      "bytes": 1665830,
+      "sha256": "e4321f61a89aec29a40f43149f7a549212e4b3d03d98405f7f38280e0cea7210"
+    },
+    {
+      "path": "apps/scroll-to-space/content/nasa-earth-limb.jpg",
+      "bytes": 358722,
+      "sha256": "40b931b9da87ef4c8581deac368624b468754811ac015c7970becd5fe7595f74"
+    },
+    {
+      "path": "apps/scroll-to-space/content/og.png",
+      "bytes": 1842221,
+      "sha256": "0ed35bc0be7a020ed653c46f44e52b6182d6ca6b6853200368e3e93da0a37f3a"
+    },
+    {
+      "path": "apps/scroll-to-space/content/rights-ledger.tsv",
+      "bytes": 1652,
+      "sha256": "20cda7c9ea1f6058613c96fb7ff934875202add4c601771968aaa159911fbc71"
+    },
+    {
+      "path": "apps/scroll-to-space/content/sw.js",
+      "bytes": 1047,
+      "sha256": "45ef6b98729606b2f5bb962b242df197e7e4aa0d5b259ce6e1aa21f842268083"
+    },
+    {
+      "path": "apps/scroll-to-space/content/washington-dc-ascent-v1.webp",
+      "bytes": 243948,
+      "sha256": "4ba127570d37290640c50fc164393b974f81b4c30ca8aacbd120838ba2c650fb"
+    },
+    {
+      "path": "apps/scroll-to-space/CONTENT.md",
+      "bytes": 808,
+      "sha256": "d06632d5457edbc895fb0b6052d0a7c3db6519e4c90263f323c36765ffec30b0"
+    },
+    {
+      "path": "apps/scroll-to-space/DESIGN.md",
+      "bytes": 946,
+      "sha256": "32ecb30d7f58bd606a3f5f935e4b64ad67e5a9875785e4ce80a17e89cc7b712e"
+    },
+    {
+      "path": "apps/scroll-to-space/development-input.json",
+      "bytes": 446,
+      "sha256": "43f974063de6a3e93a5e18e39cdd4b3a7faf403832db77a59e37a3a14902b388"
+    },
+    {
+      "path": "apps/scroll-to-space/index.html",
+      "bytes": 1042,
+      "sha256": "21641d4e493e5e8bcb90ac579f28d2a550fe741e5a1932559778ee0296d54a76"
+    },
+    {
+      "path": "apps/scroll-to-space/package.json",
+      "bytes": 611,
+      "sha256": "c4077c5f0cca4da988ff559b13f3f139cfb744484129c7affb51d40f5059a303"
+    },
+    {
+      "path": "apps/scroll-to-space/PRODUCT.md",
+      "bytes": 746,
+      "sha256": "fb5f8d4e094aad1b4ca8f54bc9a7beb31195a5172b730f2419e5a4aa08723ac6"
+    },
+    {
+      "path": "apps/scroll-to-space/README.md",
+      "bytes": 952,
+      "sha256": "969fa0995611d395c413c4d0f4681c42c400b7b5d0e8cc2142de6ff6d87b7c16"
+    },
+    {
+      "path": "apps/scroll-to-space/RELEASE.md",
+      "bytes": 1153,
+      "sha256": "f7937c0c0284ff6d4e1c6437cd59ad39f658feee4c1fe611157c5066ce415870"
+    },
+    {
+      "path": "apps/scroll-to-space/src/App.tsx",
+      "bytes": 22336,
+      "sha256": "d459cb3d194fd9a474122f687fe7217147a38f72003ccc37da8819d26df676e2"
+    },
+    {
+      "path": "apps/scroll-to-space/src/i18n.tsx",
+      "bytes": 31687,
+      "sha256": "2a473bcda452e2c12430402d02186fbc7960e438007e39cb9dd13992149c687a"
+    },
+    {
+      "path": "apps/scroll-to-space/src/journey.test.ts",
+      "bytes": 6119,
+      "sha256": "a36006d687dd8dbce7d39fc0635424c713a907cb9553611898bd5584ac15a43b"
+    },
+    {
+      "path": "apps/scroll-to-space/src/journey.ts",
+      "bytes": 891,
+      "sha256": "84fb25ca90037d1e3b47986ba82ed630539979c09348d21e6c31212d535c2457"
+    },
+    {
+      "path": "apps/scroll-to-space/src/main.tsx",
+      "bytes": 1247,
+      "sha256": "697b489c6bb0a4139beb877c13e9d4ba2e031ea01e762eb96c933ac5858f77ae"
+    },
+    {
+      "path": "apps/scroll-to-space/src/PhotoLayers.tsx",
+      "bytes": 2945,
+      "sha256": "131037f51e863a067d0a3fb828c0c4a0d466b3fea5c0b0f1f30975e52854b4cc"
+    },
+    {
+      "path": "apps/scroll-to-space/src/SceneObjects.tsx",
+      "bytes": 13145,
+      "sha256": "88d5bc80695be094fbfc0adf7701584948d174cc9b4df46f9ca3988f1bf3c569"
+    },
+    {
+      "path": "apps/scroll-to-space/src/SpaceRenderer.tsx",
+      "bytes": 8438,
+      "sha256": "893045aa5adfbacce35ca0cdc215c048168a3afc1ca57a1a58b14c2685cab57b"
+    },
+    {
+      "path": "apps/scroll-to-space/src/story.ts",
+      "bytes": 15224,
+      "sha256": "a5b804f1ff194a1543c62dfbc7bc310e6c1082eba9af88f4aa259e05963cf52d"
+    },
+    {
+      "path": "apps/scroll-to-space/src/styles.css",
+      "bytes": 40655,
+      "sha256": "432da12cf26c644aa0110283e115f20e30701b995ced5a8a78dbd55c6b32ab55"
+    },
+    {
+      "path": "apps/scroll-to-space/TESTING.md",
+      "bytes": 1153,
+      "sha256": "e36643a6fe20ecf101f3a9c3c92c587326094122222d12fb547b139433efd351"
+    },
+    {
+      "path": "apps/scroll-to-space/tests/e2e/project.spec.ts",
+      "bytes": 934,
+      "sha256": "389c92aea9e548ec5f2c7a120d00420ceb1facf857684a558b8073367d5d52b1"
+    },
+    {
+      "path": "apps/scroll-to-space/tsconfig.json",
+      "bytes": 93,
+      "sha256": "6756ac060ae671932cefe722e96648eaed3183c45f835cccec5a751988ef22db"
+    },
+    {
+      "path": "apps/scroll-to-space/vite.config.ts",
+      "bytes": 843,
+      "sha256": "002ca6ac44a3206fd97160de2390170f005a4419ccde90ac1aef2fa2de369a96"
+    },
+    {
+      "path": "config/eazo-sdk-browser-shims.ts",
+      "bytes": 1768,
+      "sha256": "b137815f6ba411790bc3aa1e28508e31cdad86f4e6bb443925fcedb92f1c4cd0"
+    },
+    {
+      "path": "docs/standards/ASSET-SOURCES.md",
+      "bytes": 4126,
+      "sha256": "ac470b18df90934fadc4b051421ac83640d118c6a514c9753e9d82ef6d74b506"
+    },
+    {
+      "path": "docs/standards/COMPONENTS.md",
+      "bytes": 1037,
+      "sha256": "f31750c8139186b8056a4e432b50f08a9769c2908a626b37f7d08133aea533a5"
+    },
+    {
+      "path": "docs/standards/DESIGN.md",
+      "bytes": 2430,
+      "sha256": "5dc285b66e2b006af025c02e1fea846c8caf9b85cee9bfb21a7e55b96232ca7e"
+    },
+    {
+      "path": "docs/standards/DOCUMENTATION.md",
+      "bytes": 860,
+      "sha256": "0573f986c1b5e7dd84c1ec705b7e65f3833d4b2f9c82cfa375170678eea0ca58"
+    },
+    {
+      "path": "docs/standards/EAZO-HANDOFF.md",
+      "bytes": 601,
+      "sha256": "67411a26ee69c4ee0088ed1cea1224d955347d35d6d769416586b55377315ab7"
+    },
+    {
+      "path": "docs/standards/INHOUSE-QUALITY.md",
+      "bytes": 1754,
+      "sha256": "8bc62d8ea28ada36c07e84642d8e94d3c3cca8b37bf16d63fbadeb5b5ace2fc9"
+    },
+    {
+      "path": "docs/standards/MOBILE.md",
+      "bytes": 1509,
+      "sha256": "8dadf24c5fad596581ebbe1dcfcc2338649b1e759c8ebfa7888c5d30f7c17a82"
+    },
+    {
+      "path": "docs/standards/OWNER-PREFERENCES.md",
+      "bytes": 3277,
+      "sha256": "8c0d0f459935e92f32d19a566069570e8e784afce9b88717d5bca278c7083ea3"
+    },
+    {
+      "path": "docs/standards/WORKFLOW.md",
+      "bytes": 1183,
+      "sha256": "a53c2e7a1cd9724e6f5b28c6585eaab213d4133329f97ca2cb714f9513a07545"
+    },
+    {
+      "path": "HANDOFF-STATUS.md",
+      "bytes": 560,
+      "sha256": "e2e2aeb1e652767221704432c6360d0be6b5c3b3db0dae136f4e80451a186e37"
+    },
+    {
+      "path": "LICENSE",
+      "bytes": 1086,
+      "sha256": "c1e9d58176c0bfcd1b6070c01f47dfeff53ba3e94fd33e1b3740b326953fe71c"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1225,
+      "sha256": "bf095610b81e18bf6275b644c52a05a0b693280cddff9a3534070b74854e368e"
+    },
+    {
+      "path": "packages/contracts/package.json",
+      "bytes": 281,
+      "sha256": "91e856548e2fb889d59e89883b0d9f2ffacef975dfea9a65825e4a10ede6dae5"
+    },
+    {
+      "path": "packages/contracts/src/flags.ts",
+      "bytes": 488,
+      "sha256": "d3aebc9fcd510cfae5129c677768728fce3a855e383feb938cec9a65863d093c"
+    },
+    {
+      "path": "packages/contracts/src/host.ts",
+      "bytes": 2685,
+      "sha256": "ff385dac6accbc1e769b86607d682e63d8f90e0d5014ee4fb8c60713f638df0f"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "bytes": 108,
+      "sha256": "69afaedb243b29310a7659c67ac8d4cafd0e1115995bde7260c8450b826b1412"
+    },
+    {
+      "path": "packages/contracts/src/manifest.ts",
+      "bytes": 958,
+      "sha256": "f81851835841509461ac9cf08fbd9c96112c1898c65a85d041f7ca67acddd50f"
+    },
+    {
+      "path": "packages/contracts/src/test-result.ts",
+      "bytes": 559,
+      "sha256": "2e00572afcbe6ce24ad638cee442c99ce25cc38d3537b60981604c8568591999"
+    },
+    {
+      "path": "packages/contracts/tsconfig.json",
+      "bytes": 66,
+      "sha256": "8f6e85eeaa8025fe7b2f01763e03f32540d3e2869ae857490d685098460f4e3a"
+    },
+    {
+      "path": "packages/platform/package.json",
+      "bytes": 385,
+      "sha256": "7af6fe1429ebf7c4681ac87b81a20f58bae7565712637b1973d5c918e89ff62b"
+    },
+    {
+      "path": "packages/platform/src/adapters.ts",
+      "bytes": 7499,
+      "sha256": "09af8fd46e0f8125f969a18331c6b66891ee579a1329d496c76b1e755dc78b01"
+    },
+    {
+      "path": "packages/platform/src/atomic-cache.ts",
+      "bytes": 715,
+      "sha256": "4e309f8ee556b98d52ff6d4aa1dfe4ff9be03e5829b86161e5ea96fc190204f6"
+    },
+    {
+      "path": "packages/platform/src/flags.ts",
+      "bytes": 1330,
+      "sha256": "b5a9daafbb53db4fb6f7f834deb11ad8a27595a7c01ab5ea79f1babe9f92e8f8"
+    },
+    {
+      "path": "packages/platform/src/index.ts",
+      "bytes": 123,
+      "sha256": "1e00b9e33d8a134bb2407c805f959b17ee9132d90f71e20b27d37094a784f3b5"
+    },
+    {
+      "path": "packages/platform/src/manifest-validator.ts",
+      "bytes": 974,
+      "sha256": "adb10964949eabde5c992bf2a6b961f712488aaf2bf5f3656228900c24284542"
+    },
+    {
+      "path": "packages/platform/src/platform.test.ts",
+      "bytes": 7147,
+      "sha256": "a6d4f9dfb0ba1dc68a7e60966e8e833b3f62fd19de83557e9c7fe8ee3d678701"
+    },
+    {
+      "path": "packages/platform/tsconfig.json",
+      "bytes": 66,
+      "sha256": "8f6e85eeaa8025fe7b2f01763e03f32540d3e2869ae857490d685098460f4e3a"
+    },
+    {
+      "path": "packages/ui/package.json",
+      "bytes": 469,
+      "sha256": "1f6627e76b50443065e4c519140b00a85dd7fe4fa68bc545df1eecf8d0ab0adb"
+    },
+    {
+      "path": "packages/ui/src/audio.test.ts",
+      "bytes": 3605,
+      "sha256": "ab46cab74e088e1f6487bb68726d1d22ff0d2048ab59fca238b52774e03313ab"
+    },
+    {
+      "path": "packages/ui/src/audio.ts",
+      "bytes": 2871,
+      "sha256": "c802e4c47094746e2f3e83679778bbd0cf32ed2fee236ba4ffc20b67e33aa2d1"
+    },
+    {
+      "path": "packages/ui/src/device.test.ts",
+      "bytes": 2905,
+      "sha256": "dcc78a7324ee4264d598ad0a3b4246496d0c78849001f57aeef2b518f5140b7a"
+    },
+    {
+      "path": "packages/ui/src/device.ts",
+      "bytes": 1199,
+      "sha256": "8469d7ef420f0c7c6d07be2688953f88c871e37603d2598fbc6343caf57c0cbf"
+    },
+    {
+      "path": "packages/ui/src/ExperienceShell.tsx",
+      "bytes": 1284,
+      "sha256": "8eaae5210678fb1016f61772f416f2fa2a7e4da7e19bcbcf1f00b7e35eef9dfd"
+    },
+    {
+      "path": "packages/ui/src/index.ts",
+      "bytes": 152,
+      "sha256": "4a139637c93ba2b17a40fbd1532e51706b25408095dc0fa02a287e8b9b0a25d5"
+    },
+    {
+      "path": "packages/ui/src/MobilePrimitives.tsx",
+      "bytes": 2078,
+      "sha256": "cc184b309ec78345b026cbd09ac110bc8165596ee86f06f9ecb20aaaa9a12edc"
+    },
+    {
+      "path": "packages/ui/src/ResultCard.tsx",
+      "bytes": 773,
+      "sha256": "36d7a3284e2436f03d7e38cfe9790a3e2c3e8cb079e3cae270a7df8ee89cf932"
+    },
+    {
+      "path": "packages/ui/src/styles.css",
+      "bytes": 4389,
+      "sha256": "c14dddb0ebbc31e282df19cd4d872a396e3e227b48049004ef7f8d0eeb8de944"
+    },
+    {
+      "path": "packages/ui/tsconfig.json",
+      "bytes": 66,
+      "sha256": "8f6e85eeaa8025fe7b2f01763e03f32540d3e2869ae857490d685098460f4e3a"
+    },
+    {
+      "path": "playwright.config.ts",
+      "bytes": 980,
+      "sha256": "a059da375e5a8c7a176353537e8052f50a0ae0cc90521886040556bbca8b7b8f"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 90586,
+      "sha256": "81aff718f0261a4244eae975336d7cb68253b822f67cd92db672db16a5f437a1"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "bytes": 137,
+      "sha256": "19669c97b8b99868afef6734bcd6d9b45706aaf7eff0c2d9ea3ce6086bb09462"
+    },
+    {
+      "path": "README.md",
+      "bytes": 685,
+      "sha256": "767ed19aeff8531d2f615ce1ad0d24ad8b065b3d84ded0d3c351d85b8cced7b1"
+    },
+    {
+      "path": "scripts/validate-package.mjs",
+      "bytes": 1250,
+      "sha256": "416400ea0becaeeaff0e865fb609255541a0bfe380d4c570660788634b24fd05"
+    },
+    {
+      "path": "skills/narrate-space-scale/agents/openai.yaml",
+      "bytes": 226,
+      "sha256": "ccbf44b9314b6c985d9bb5434f18fe43f4934a87503282d2c94ceef9761db3ed"
+    },
+    {
+      "path": "skills/narrate-space-scale/assets/showcase.json",
+      "bytes": 823,
+      "sha256": "3d33e9c00769e618719567a984b2774d44b536c5b01048006ff5b469c6402197"
+    },
+    {
+      "path": "skills/narrate-space-scale/scripts/showcase.mjs",
+      "bytes": 928,
+      "sha256": "bef4ea08952228fcfcc6b40bf615575cc4b269514817bb20bff623c5a0a0ae2e"
+    },
+    {
+      "path": "skills/narrate-space-scale/SKILL.md",
+      "bytes": 1027,
+      "sha256": "9aa288deed2cc19eafa8e2973ce6ca1f4dedbaa216b5008a6f39921b83ea39d3"
+    },
+    {
+      "path": "tests/e2e/support.ts",
+      "bytes": 2039,
+      "sha256": "396010d9059d024c846bc0276c17f015b72a1c9ee09b1e5bf493df3515749a42"
+    },
+    {
+      "path": "tsconfig.base.json",
+      "bytes": 616,
+      "sha256": "a0100d2f3c18f32db2cfffbe16bd3c891fdeafbfc2262bf22f9be2ec8ce99101"
+    },
+    {
+      "path": "types.d.ts",
+      "bytes": 62,
+      "sha256": "78e91e6407bfc80e012efa2602f3ee2a17cd571170a206d7c5656858c2e9ab25"
+    }
+  ]
+}

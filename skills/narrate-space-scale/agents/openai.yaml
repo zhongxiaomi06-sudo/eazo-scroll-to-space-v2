@@ -1,0 +1,4 @@
+interface:
+  display_name: "Narrate Space Scale"
+  short_description: "Feel the distance from a city to orbit"
+  default_prompt: "Use $narrate-space-scale to explain atmospheric scale and show the journey in Scroll to Space."

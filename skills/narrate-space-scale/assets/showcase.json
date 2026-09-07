@@ -1,0 +1,17 @@
+{
+  "contractVersion": 1,
+  "skill": "narrate-space-scale",
+  "app": "scroll-to-space",
+  "package": "@eazo/scroll-to-space",
+  "port": 5102,
+  "title": "Scroll to Space",
+  "domain": "Explain altitude and atmospheric scale through a tactile upward journey.",
+  "scenario": "Start from a supported city and compare familiar structures, clouds, the stratosphere, and orbital distance.",
+  "viewport": { "width": 390, "height": 844 },
+  "steps": [
+    "Choose a supported city and press Begin ascent.",
+    "Scroll upward through the landmark and atmosphere stages without skipping the scale labels.",
+    "Reach the completion card, observe the journey summary, and use Roll again or the natural exit."
+  ],
+  "evidence": ["A completed city-to-space journey with readable altitude landmarks and a reachable repeat path."]
+}
