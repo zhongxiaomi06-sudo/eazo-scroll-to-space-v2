@@ -8,6 +8,11 @@
   "generatedAt": "2026-09-04T00:00:00.000Z",
   "files": [
     {
+      "path": ".gitignore",
+      "bytes": 106,
+      "sha256": "820a5ce0827a1c8be684fc346b46809d515bfc1df49f19bc5ed4524583b2e22c"
+    },
+    {
       "path": "apps/scroll-to-space/ARCHITECTURE.md",
       "bytes": 837,
       "sha256": "184aa684c6fe1d13221db435b21fe9145654e8d071f9d17179274208cfcdb43a"
