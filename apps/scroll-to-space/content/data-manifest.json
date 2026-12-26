@@ -72,8 +72,8 @@
     },
     {
       "path": "sw.js",
-      "sha256": "45ef6b98729606b2f5bb962b242df197e7e4aa0d5b259ce6e1aa21f842268083",
-      "bytes": 1047,
+      "sha256": "81cbf32837be8f0dc86076ee8d07519836d7b4fd57e91b732006767cc4d46d9f",
+      "bytes": 1942,
       "contentType": "text/javascript",
       "licenseId": "MIT",
       "sourceIds": [
@@ -92,5 +92,5 @@
       "outputSha256": "26b4ce06aaf1446bae974b7159a0e6e29aa3379dd811cb1c4d58d0001e5ba491"
     }
   ],
-  "totalBytes": 2659307
+  "totalBytes": 2660202
 }

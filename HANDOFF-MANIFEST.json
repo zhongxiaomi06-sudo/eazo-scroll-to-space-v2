@@ -35,7 +35,7 @@
     {
       "path": "apps/scroll-to-space/content/data-manifest.json",
       "bytes": 2755,
-      "sha256": "0f723320a3d89eb1cb7da4f62dc00c96a7a7a922f8e5b1b8a0b9e19b3280002b"
+      "sha256": "4de184bbf2271ec8502e54093ef7c3da7d35a6ec6031b972e7a7fecbb1d6cee0"
     },
     {
       "path": "apps/scroll-to-space/content/fixture.json",
@@ -139,8 +139,8 @@
     },
     {
       "path": "apps/scroll-to-space/content/sw.js",
-      "bytes": 1047,
-      "sha256": "45ef6b98729606b2f5bb962b242df197e7e4aa0d5b259ce6e1aa21f842268083"
+      "bytes": 1942,
+      "sha256": "81cbf32837be8f0dc86076ee8d07519836d7b4fd57e91b732006767cc4d46d9f"
     },
     {
       "path": "apps/scroll-to-space/content/washington-dc-ascent-v1.webp",
@@ -319,8 +319,8 @@
     },
     {
       "path": "package.json",
-      "bytes": 1225,
-      "sha256": "bf095610b81e18bf6275b644c52a05a0b693280cddff9a3534070b74854e368e"
+      "bytes": 1287,
+      "sha256": "a04dc4a68bd13291578a0bb9925fe68b01846da3ee676fe23445a2a069d6d0a1"
     },
     {
       "path": "packages/contracts/package.json",
@@ -474,8 +474,8 @@
     },
     {
       "path": "scripts/validate-package.mjs",
-      "bytes": 1250,
-      "sha256": "416400ea0becaeeaff0e865fb609255541a0bfe380d4c570660788634b24fd05"
+      "bytes": 2048,
+      "sha256": "a6dc0d6f72a1118f4bb7a7ed127513d28fe2ac537ecbdb2824e1e62e9494b9f3"
     },
     {
       "path": "skills/narrate-space-scale/agents/openai.yaml",
